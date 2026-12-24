@@ -11,6 +11,8 @@ The pipeline extracts Walmart sales data from a CSV file, performs data transfor
 - PostgreSQL
 - Psycopg 3
 - SQL
+- Docker
+- Docker Compose
 - Git & GitHub
 
 ## Project Architecture
@@ -23,18 +25,16 @@ CSV Dataset → Python & Pandas → Data Transformation → PostgreSQL
 sales-data-pipeline/
 │
 ├── data/
-│   └── Walmart_Sales.csv
-│
 ├── sql/
 │   └── create_table.sql
-│
 ├── src/
 │   ├── inspect_data.py
 │   └── load_data.py
-│
 ├── .gitignore
-├── README.md
-└── pipeline.log
+├── Dockerfile
+├── compose.yaml
+├── requirements.txt
+└── README.md
 ```
 
 ## ETL Process
@@ -70,7 +70,7 @@ Table: `walmart_sales`
 
 The database table is created using the SQL script available in the `sql` directory.
 
-## How to Run the Project
+## Run Locally
 
 1. Clone the repository:
 
@@ -84,35 +84,71 @@ git clone https://github.com/muhammad-amjad-311/walmart-sales-etl-pipeline.git
 cd walmart-sales-etl-pipeline
 ```
 
-3. Create a virtual environment:
-
-```bash
-python -m venv venv
-```
-
-4. Activate the environment (Windows):
+3. Create and activate a virtual environment:
 
 ```powershell
+python -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-5. Install required libraries:
+4. Install dependencies:
 
 ```bash
-pip install pandas "psycopg[binary]"
+pip install -r requirements.txt
 ```
 
-6. Create a PostgreSQL database named `sales_pipeline` and execute `sql/create_table.sql`.
+5. Create a PostgreSQL database named `sales_pipeline` and execute `sql/create_table.sql`.
 
-7. Place `Walmart_Sales.csv` inside the `data` directory.
+6. Place `Walmart_Sales.csv` inside the `data` directory.
 
-8. Configure your PostgreSQL connection credentials in `src/load_data.py`.
+7. Configure database environment variables in PowerShell:
 
-9. Run the ETL pipeline:
+```powershell
+$env:DB_HOST="YOUR_POSTGRES_HOST"
+$env:DB_PASSWORD="YOUR_POSTGRES_PASSWORD"
+```
+
+8. Run the pipeline:
 
 ```bash
 python src/load_data.py
 ```
+
+## Run with Docker
+
+Make sure Docker Desktop is installed and running.
+
+### Configure Environment Variables
+
+Set your PostgreSQL connection details in PowerShell:
+
+```powershell
+$env:DB_HOST="YOUR_POSTGRES_HOST"
+$env:DB_PASSWORD="YOUR_POSTGRES_PASSWORD"
+```
+
+### Run the ETL Pipeline
+
+```bash
+docker compose run --build --rm walmart-etl
+```
+
+Docker Compose builds the image and runs the ETL container.
+
+Expected output:
+
+```text
+Total Records: 6435
+Data Loaded Successfully!
+```
+
+### Docker Files
+
+- `Dockerfile` - Defines the Python environment and ETL application.
+- `compose.yaml` - Configures the ETL service.
+- `requirements.txt` - Lists Python dependencies.
+
+**Note:** Keep database credentials private. Never upload passwords to GitHub.
 
 ## Results
 
@@ -120,13 +156,11 @@ python src/load_data.py
 - Data stored in PostgreSQL.
 - Implemented error handling and logging.
 - Verified loaded records using SQL queries.
+- Successfully containerized the ETL pipeline using Docker.
 
 ## Future Improvements
 
-- Docker integration
-- Apache Airflow scheduling
-- API-based data extraction
-- Incremental data loading
+- Apache Airflow for pipeline scheduling and orchestration.
 
 ## Author
 
