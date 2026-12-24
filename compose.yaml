@@ -1,0 +1,7 @@
+
+services:
+  walmart-etl:
+    build: .
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PASSWORD: ${DB_PASSWORD}

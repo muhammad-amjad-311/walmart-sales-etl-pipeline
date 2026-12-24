@@ -3,6 +3,7 @@ import pandas as pd
 import psycopg
 from io import StringIO
 import logging
+import os
 
 logging.basicConfig(
     filename="pipeline.log",
@@ -30,11 +31,11 @@ try:
     csv_data.seek(0)
 
     with psycopg.connect(
-        host="localhost",
+        host=os.getenv("DB_HOST", "172.26.182.251"),
         port=5432,
         dbname="sales_pipeline",
         user="postgres",
-        password="shah1234zain*"
+        password=os.environ["DB_PASSWORD"]
     ) as conn:
 
         with conn.cursor() as cur:
